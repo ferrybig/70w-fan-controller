@@ -35,7 +35,6 @@ A PlatformIO project for Arduino Uno that implements an intelligent fan controll
 - **USB Sense**: Pin 12 (PB4) - Detects USB power
 - **Voltage Sense**: Pin A0 (PC0) - Input voltage monitoring
 - **RTC Alarm**: Pin A3 (PC3) - RTC alarm interrupt
-- **Fan Tachometer**: Pin 5 (PD5) - Fan RPM counting (Timer1 T1 input)
 
 ### Outputs
 
@@ -51,7 +50,6 @@ A PlatformIO project for Arduino Uno that implements an intelligent fan controll
 | A1 (PC1) | Potentiometer | Analog Input | Fan speed control |
 | A3 (PC3) | RTC Alarm | Digital Input | DS3231 alarm interrupt |
 | 3 (PD3) | Fan PWM | PWM Output | 100Hz PWM, 15-90% duty cycle |
-| 5 (PD5) | Fan Tachometer | Counter Input | Timer1 external clock input |
 | 8 (PB0) | Aux Fan | Digital Output | Auxiliary fan control |
 | 9 (PB1) | OLED DC | Digital Output | Display data/command select |
 | 10 (PB2) | OLED CS | Digital Output | Display chip select |
@@ -64,7 +62,7 @@ A PlatformIO project for Arduino Uno that implements an intelligent fan controll
 ## Usage
 
 1. Upload the code to your Arduino Uno using `make upload`
-2. Open Serial Monitor at 115200 baud for debugging and commands
+2. Open the serial monitor using `make monitor`
 3. Adjust the potentiometer to control fan speed in Auto mode
 4. Use serial commands to configure the system (see Serial Commands section)
 
@@ -84,28 +82,3 @@ This project uses a Makefile for easy building and uploading. The Makefile autom
 
 Commands can be sent via the serial monitor at 115200 baud.
 
-## Technical Details
-
-### PWM Configuration
-
-- **Timer**: Timer2
-- **Output Pin**: Pin 3 (OC2B)
-- **Mode**: Fast PWM
-- **Frequency**: 100Hz
-- **Prescaler**: 1024
-- **TOP Value**: 155
-- **Duty Cycle Range**: 15% (min) to 90% (max)
-
-### Tachometer Configuration
-
-- **Timer**: Timer1
-- **Input Pin**: Pin 5 (T1)
-- **Mode**: External clock, falling edge
-- **Sampling**: 100ms intervals
-- **Smoothing**: 20-sample moving average
-- **Calculation**: 2 pulses per revolution
-
-### Memory Usage
-
-- **RAM**: Approximately 37-38% (772 bytes / 2048 bytes)
-- **Flash**: Approximately 90% (29,200+ bytes / 32,256 bytes)

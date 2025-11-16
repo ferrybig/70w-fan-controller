@@ -2,20 +2,14 @@
 #include "display.h"
 
 // Global variables
-uint8_t fanSpeedHistory[20] = {0};
-uint8_t fanSpeedIndex = 0;
-uint32_t lastUpdateTime = 0;
-
 struct fan_state fan;
 
 void fan_init() {
-  fan.rpm = 0;
-  fan.currentFanMode = FAN_MODE_INIT;
+  fan.currentFanMode = FAN_MODE_AUTO;
   fan.fanValue = 0;
 
   pinMode(AUX_OUT_PIN, OUTPUT);
   pinMode(FAN_OUT_PIN, OUTPUT);
-  pinMode(FAN_TACH_PIN, INPUT);
 
   // Set AUX fan off by default (LOW with pullup)
   digitalWrite(AUX_OUT_PIN, LOW);
@@ -62,40 +56,6 @@ void fan_setDutyCycle(uint8_t value) {
     digitalWrite(AUX_OUT_PIN, LOW); // Turn AUX fan off
   }
 }
-void fan_update() {
-  // Use lastUpdateTime to limit speed readout to exactly 0.1s
-  uint32_t currentTime = millis();
-  if (currentTime - lastUpdateTime >= 100) {
-    lastUpdateTime += 100;
-
-    // Read Timer1 counter for tachometer pulses
-    cli();
-    uint16_t pulseCount = TCNT1;
-    TCNT1 = 0; // Reset counter
-    sei();
-
-    // Store pulses in circular buffer
-    fanSpeedHistory[fanSpeedIndex] = pulseCount > 255 ? 255 : (uint8_t)pulseCount;
-    if (++fanSpeedIndex >= sizeof(fanSpeedHistory)) {
-      fanSpeedIndex = 0;
-    }
-    uint32_t sum = 0;
-    for (uint8_t i = 0; i < sizeof(fanSpeedHistory); i++) {
-      sum = sum + fanSpeedHistory[i];
-    }
-    // 600 samples to fill in a minute, the fan gives 2 pulses per rotation, the right side divides is a known whole number
-    uint16_t newRpm = sum / (600 * 2 / sizeof(fanSpeedHistory));
-    if (newRpm != fan.rpm) {
-      fan.rpm = newRpm;
-      display_mark_update(SCREEN_UPDATE_FAN);
-    }
-    if (fan.currentFanMode == FAN_MODE_INIT) {
-      // If fan was spinning during init, go to safe mode
-      fan.currentFanMode = fan.rpm == 0 ? FAN_MODE_AUTO : FAN_MODE_SAFE_MODE;
-      fan_set_speed();
-    }
-  }
-}
 
 void fan_set_speed() {
   uint8_t desiredValue = 0;
@@ -110,18 +70,9 @@ void fan_set_speed() {
     case FAN_MODE_ON:
       desiredValue = FAN_VALUE_RANGE;
       break;
-    case FAN_MODE_INIT:
-      // During init, wait until we observed the fan is stopped
-      desiredValue = 0;
-      break;
-    case FAN_MODE_SAFE_MODE:
-      // During safe mode, wait till the potentiometer gets to 0 before resuming control
-      if (hardware.value == 0) {
-        fan.currentFanMode = FAN_MODE_AUTO;
-        desiredValue = 0;
-      } else {
-        desiredValue = 0;
-      }
+    case FAN_MODE_TIMER:
+      // Timer mode - use potentiometer value
+      desiredValue = hardware.value;
       break;
   }
   if (desiredValue != fan.fanValue) {
@@ -133,4 +84,17 @@ void fan_set_speed() {
 void fan_set_mode(enum FanMode mode) {
   fan.currentFanMode = mode;
   fan_set_speed();
+}
+
+char* fan_get_mode() {
+  switch(fan.currentFanMode) {
+    case FAN_MODE_AUTO:
+      return (char *)"AUTO";
+    case FAN_MODE_OFF:
+      return (char *)"OFF";
+    case FAN_MODE_ON:
+      return (char *)"ON";
+    default:
+      return (char *)"UNKNOWN";
+  }
 }

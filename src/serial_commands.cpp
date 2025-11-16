@@ -124,12 +124,6 @@ void serial_handleFanCommand() {
       case FAN_MODE_AUTO:
         Serial.println(F("AUTO"));
         break;
-      case FAN_MODE_INIT:
-        Serial.println(F("INIT"));
-        break;
-      case FAN_MODE_SAFE_MODE:
-        Serial.println(F("SAFE MODE"));
-        break;
       default:
         Serial.println(F("UNKNOWN"));
     }

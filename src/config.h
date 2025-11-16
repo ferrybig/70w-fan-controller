@@ -7,7 +7,7 @@
 #define POT_SENSE_PIN     A1    // Pin 24 (PC1)
 #define VIN_SENSE_PIN     A0    // Pin 23 (PC0)
 #define FAN_OUT_PIN       3     // Pin 5 (PD3) - Timer2 OC2B
-#define FAN_TACH_PIN      5     // Pin 11 (PD5) - T1 (Timer1 counter input)
+// #define FAN_TACH_PIN      5     // Pin 11 (PD5) - Not used (fan has no tachometer)
 #define AUX_OUT_PIN       8     // Pin 14 (PB0)
 #define USB_SENSE_PIN     12    // Pin 18 (PB4)
 #define RTC_ALARM_PIN     A3     // Pin 26 (PC3)

@@ -63,7 +63,7 @@ void display_render() {
   snprintf(buffer, sizeof(buffer), "%02d:%02d", rtc.hour, rtc.minute);
   display_draw_text(buffer, ALIGN_CENTER, 3, 63, 21);
 
-  if (fan.rpm != 0 || hardware.value != 0) {
+  if (hardware.value != 0) {
     display.setCursor(0, 45);
     display.setTextSize(1);
     if (hardware.highCalibration == hardware.lowCalibration) {
@@ -74,11 +74,6 @@ void display_render() {
       display.print(F("/"));
       display.print(FAN_VALUE_RANGE);
     }
-
-    display.setCursor(64, 36);
-    display.setTextSize(1);
-    display.print(F("RPM:"));
-    display.print(fan.rpm);
   }
 
 

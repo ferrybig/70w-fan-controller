@@ -38,8 +38,6 @@ void state_update() {
 	static uint8_t state_update_tick = 0xff;
 	static uint8_t state_update_subtick = 0;
 
-	fan_update();
-
 	uint32_t currentTime = millis();
 	if (currentTime - lastUpdateTime >= 10) {
 		lastUpdateTime = currentTime;
@@ -51,7 +49,6 @@ void state_update() {
 		}
 	}
 	if (state_update_subtick != 0) {
-
 	    //Serial.println("Tick: " + String(state_update_tick) + " Subtick: " + String(state_update_subtick));
 		switch (state_update_subtick) {
 			case 1:
