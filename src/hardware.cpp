@@ -27,7 +27,24 @@ uint16_t hardware_readsys() {
 }
 
 uint16_t hardware_readPotentiometer() {
-  return analogRead(POT_SENSE_PIN);
+  uint16_t sum = 0;
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  sum += analogRead(POT_SENSE_PIN);
+  return sum >> 4; // Average of 16 samples
 }
 
 uint8_t hardware_mapPotentiometer(uint16_t potValue) {
@@ -176,7 +193,7 @@ void hardware_init() {
 void hardware_update_input() {
   // Update potentiometer value
   uint16_t rawValue = hardware_readPotentiometer();
-  if (abs((int16_t)rawValue - (int16_t)hardware.rawValue) < 15) {
+  if (abs((int16_t)rawValue - (int16_t)hardware.rawValue) < 10) {
     return; // No change - within deadzone
   }
   hardware.rawValue = rawValue;
